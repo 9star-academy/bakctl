@@ -29,18 +29,19 @@ type StorageTarget struct {
 }
 
 type BackupJob struct {
-	Name        string    `json:"name"`
-	Source      string    `json:"source"`
-	Target      string    `json:"target"`
-	Schedule    string    `json:"schedule,omitempty"`
-	Keep        int       `json:"keep"`
-	EncryptKey  string    `json:"encrypt_key,omitempty"`
-	WebhookURL  string    `json:"webhook_url,omitempty"` // Legacy configuration; notifications are not implemented.
-	CreatedAt   time.Time `json:"created_at"`
-	LastRunAt   time.Time `json:"last_run_at,omitempty"`
-	LastStatus  string    `json:"last_status,omitempty"`
-	LastMessage string    `json:"last_message,omitempty"`
-	LastSize    int64     `json:"last_size,omitempty"`
+	Name          string    `json:"name"`
+	Source        string    `json:"source"`
+	Target        string    `json:"target"`
+	Schedule      string    `json:"schedule,omitempty"`
+	Keep          int       `json:"keep"`
+	EncryptKey    string    `json:"encrypt_key,omitempty"`
+	WebhookURL    string    `json:"webhook_url,omitempty"` // Legacy configuration; notifications are not implemented.
+	CreatedAt     time.Time `json:"created_at"`
+	LastRunAt     time.Time `json:"last_run_at,omitempty"`
+	LastSuccessAt time.Time `json:"last_success_at,omitempty"`
+	LastStatus    string    `json:"last_status,omitempty"`
+	LastMessage   string    `json:"last_message,omitempty"`
+	LastSize      int64     `json:"last_size,omitempty"`
 }
 
 // Config is a snapshot. Use Update for mutations against the latest on-disk state.
@@ -291,6 +292,11 @@ func (c *Config) RecordRun(completed *BackupJob) error {
 		}
 		if !current.CreatedAt.Equal(completed.CreatedAt) || current.Source != completed.Source || current.Target != completed.Target || current.EncryptKey != completed.EncryptKey || current.Keep != completed.Keep || current.Schedule != completed.Schedule {
 			return fmt.Errorf("任务 %s 已变更，未写入过时的执行状态", completed.Name)
+		}
+		if completed.LastStatus == "SUCCESS" {
+			current.LastSuccessAt = completed.LastRunAt
+		} else if current.LastSuccessAt.IsZero() && current.LastStatus == "SUCCESS" {
+			current.LastSuccessAt = current.LastRunAt
 		}
 		current.LastRunAt, current.LastStatus, current.LastMessage, current.LastSize = completed.LastRunAt, completed.LastStatus, completed.LastMessage, completed.LastSize
 		return nil

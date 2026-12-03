@@ -55,25 +55,8 @@ func (e *Engine) RunBackup(ctx context.Context, job *config.BackupJob, target *c
 		return nil, fmt.Errorf("读取/备份源失败: %w", err)
 	}
 	if kind == kindDirectory {
-		resolvedWorkspace, err := resolvedPath(workspace)
-		if err != nil {
+		if err := validateDirectoryLocations(source, workspace, target, prefix); err != nil {
 			return nil, err
-		}
-		if pathWithin(source, resolvedWorkspace) {
-			return nil, fmt.Errorf("临时目录位于备份源内；请将 TMPDIR 设置为备份源之外的目录")
-		}
-		if target.Type == "local" {
-			base := target.Path
-			if base == "" {
-				base = "./backups"
-			}
-			resolvedTarget, err := resolvedPath(filepath.Join(base, filepath.FromSlash(strings.TrimSuffix(prefix, "/"))))
-			if err != nil {
-				return nil, err
-			}
-			if pathWithin(source, resolvedTarget) {
-				return nil, fmt.Errorf("本地备份目标必须位于备份源目录之外")
-			}
 		}
 	}
 	compressedPath := filepath.Join(workspace, "backup.gz")
@@ -134,6 +117,53 @@ func (e *Engine) RunBackup(ctx context.Context, job *config.BackupJob, target *c
 	}
 	result.Duration = time.Since(started)
 	return result, nil
+}
+
+// CheckDirectoryLocations checks a directory job before the wizard saves it.
+func CheckDirectoryLocations(job *config.BackupJob, target *config.StorageTarget) error {
+	if strings.Contains(job.Source, "://") {
+		return nil
+	}
+	source, err := filepath.EvalSymlinks(job.Source)
+	if err != nil {
+		return err
+	}
+	info, err := os.Stat(source)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return nil
+	}
+	prefix, err := jobPrefix(job)
+	if err != nil {
+		return err
+	}
+	return validateDirectoryLocations(source, os.TempDir(), target, prefix)
+}
+
+func validateDirectoryLocations(source, tempDir string, target *config.StorageTarget, prefix string) error {
+	resolvedWorkspace, err := resolvedPath(tempDir)
+	if err != nil {
+		return err
+	}
+	if pathWithin(source, resolvedWorkspace) {
+		return fmt.Errorf("临时目录位于备份源内；请将 TMPDIR 设置为备份源之外的目录")
+	}
+	if target.Type == "local" {
+		base := target.Path
+		if base == "" {
+			base = "./backups"
+		}
+		resolvedTarget, err := resolvedPath(filepath.Join(base, filepath.FromSlash(strings.TrimSuffix(prefix, "/"))))
+		if err != nil {
+			return err
+		}
+		if pathWithin(source, resolvedTarget) {
+			return fmt.Errorf("本地备份目标必须位于备份源目录之外")
+		}
+	}
+	return nil
 }
 
 func pruneOldBackups(ctx context.Context, client storage.Client, job *config.BackupJob) error {

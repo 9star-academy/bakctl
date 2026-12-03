@@ -407,3 +407,58 @@ func (s *SystemdScheduler) rollback(ctx context.Context, ctl, jobName string, pr
 	result = errors.Join(result, s.control(cleanupCtx, ctl, "daemon-reload"))
 	return result
 }
+
+// TimerStatus reports the installed timer, including a mismatch with the requested schedule.
+func (s *SystemdScheduler) TimerStatus(ctx context.Context, name, schedule string) (string, string, error) {
+	if err := ValidateJobName(name); err != nil {
+		return "", "", err
+	}
+	ctl, err := s.systemctl()
+	if err != nil {
+		return "", "", err
+	}
+	units, err := s.readUnits(name)
+	if err != nil {
+		return "", "", err
+	}
+	if !units[0].exists || !units[1].exists {
+		return "未启用（缺少定时配置）", "", nil
+	}
+	unit := "bakctl-" + name + ".timer"
+	out, err := s.command(ctx, ctl, "show", unit, "--property=ActiveState,UnitFileState,NextElapseUSecRealtime")
+	if err != nil {
+		return "", "", fmt.Errorf("读取定时器失败: %w (%s)", err, strings.TrimSpace(string(out)))
+	}
+	fields := map[string]string{}
+	for _, line := range strings.Split(string(out), "\n") {
+		k, v, ok := strings.Cut(line, "=")
+		if ok {
+			fields[k] = v
+		}
+	}
+	if fields["ActiveState"] != "active" || fields["UnitFileState"] != "enabled" {
+		return fmt.Sprintf("定时未启用（%s / %s）", fields["ActiveState"], fields["UnitFileState"]), "", nil
+	}
+	spec, err := parseSchedule(schedule)
+	if err != nil {
+		return "", "", err
+	}
+	if !strings.Contains(string(units[1].data), "\n"+spec+"\n") {
+		return "定时设置待重新应用", "", nil
+	}
+	next := fields["NextElapseUSecRealtime"]
+	if next == "" || next == "n/a" {
+		// Interval timers use a monotonic clock. list-timers translates it to wall time.
+		out, err = s.command(ctx, ctl, "list-timers", "--no-legend", "--no-pager", "--full", unit)
+		if err != nil {
+			return "已启用", "", err
+		}
+		parts := strings.Fields(string(out))
+		if len(parts) >= 4 && len(parts[1]) == 10 && parts[1][4] == '-' {
+			next = strings.Join(parts[:4], " ")
+		} else {
+			next = "等待系统报告"
+		}
+	}
+	return "已启用", next, nil
+}

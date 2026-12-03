@@ -1,11 +1,11 @@
 <div align="center">
   <img src="docs/assets/bakctl-banner.svg" alt="bakctl — 轻量的服务器备份与恢复工具" width="100%" />
 
-  <p><strong>给服务器的数据，留一份可恢复的备份。</strong></p>
+  <p><strong>在终端里设置备份、查看运行状态，按日期找回文件。</strong></p>
   <p>文件 · 目录 · SQLite · PostgreSQL<br />gzip 压缩 · 可选 AES-256-GCM 加密 · 本地 / S3 存储 · systemd 定时</p>
 
   <p>
-    <a href="https://github.com/9star-academy/bakctl/releases/tag/v1.1.0-rc.2"><img src="https://img.shields.io/badge/release-v1.1.0--rc.2-38bdf8?style=flat-square" alt="Release v1.1.0-rc.2（预发布）" /></a>
+    <a href="https://github.com/9star-academy/bakctl/releases/tag/v1.1.0-rc.3"><img src="https://img.shields.io/badge/release-v1.1.0--rc.3-38bdf8?style=flat-square" alt="Release v1.1.0-rc.3（预发布）" /></a>
     <a href="https://github.com/9star-academy/bakctl/actions/workflows/ci.yml"><img src="https://github.com/9star-academy/bakctl/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI 构建状态" /></a>
     <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.24%2B-00ADD8?style=flat-square&amp;logo=go&amp;logoColor=white" alt="Go 1.24 或更新版本" /></a>
     <a href="#install"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-64748b?style=flat-square" alt="Linux 和 macOS" /></a>
@@ -23,8 +23,7 @@
   </p>
 </div>
 
-> [!IMPORTANT]
-> 当前验收版本为 **[v1.1.0-rc.2](https://github.com/9star-academy/bakctl/releases/tag/v1.1.0-rc.2)**，属于预发布版。请按下方命令固定版本安装，并完成恢复演练后再用于正式数据。查看 [发布说明](docs/releases/v1.1.0-rc.2.md) · [验收指南](docs/testing.md)。
+> **v1.1.0-rc.3 预发布版**加入交互式菜单与独立恢复。已有任务会直接出现在首页。首次使用可从[安装](#install)开始，升级内容见[发布说明](docs/releases/v1.1.0-rc.3.md)。
 
 <a id="features"></a>
 
@@ -56,15 +55,15 @@
 支持 Linux / macOS 的 `amd64` 与 `arm64`。需要 `curl`，以及 `sha256sum` 或 macOS 的 `shasum`：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/9star-academy/bakctl/v1.1.0-rc.2/scripts/install.sh -o /tmp/bakctl-install.sh
-sudo env BAKCTL_VERSION=v1.1.0-rc.2 bash /tmp/bakctl-install.sh
+curl -fsSL https://raw.githubusercontent.com/9star-academy/bakctl/v1.1.0-rc.3/scripts/install.sh -o /tmp/bakctl-install.sh
+sudo env BAKCTL_VERSION=v1.1.0-rc.3 bash /tmp/bakctl-install.sh
 bakctl --version
 ```
 
 预期输出：
 
 ```text
-bakctl version v1.1.0-rc.2
+bakctl version v1.1.0-rc.3
 ```
 
 安装脚本会校验 Release 的 `SHA256SUMS`，再原子替换程序；网络或校验失败会保留已安装版本。不指定 `BAKCTL_VERSION` 时仅查询最新正式 Release，不会选择 RC。缺少校验和的旧 Release 会明确安装失败。
@@ -75,7 +74,7 @@ bakctl version v1.1.0-rc.2
 安装到个人目录：
 
 ```bash
-BAKCTL_VERSION=v1.1.0-rc.2 BAKCTL_INSTALL_DIR="$HOME/.local/bin" bash /tmp/bakctl-install.sh
+BAKCTL_VERSION=v1.1.0-rc.3 BAKCTL_INSTALL_DIR="$HOME/.local/bin" bash /tmp/bakctl-install.sh
 ```
 
 请将 `$HOME/.local/bin` 加入 `PATH`；也可通过 `BAKCTL_VERSION=vX.Y.Z` 固定其他已发布版本。
@@ -95,6 +94,23 @@ sudo install -m 0755 bakctl /usr/local/bin/bakctl
 <a id="quick-start"></a>
 
 ## 快速开始
+
+### 打开终端菜单
+
+| 使用场景 | 安装后执行 | 首次打开 |
+| --- | --- | --- |
+| Linux 服务器，使用 systemd 定时备份 | `sudo bakctl` | 设置备份源和存储位置，默认每天 03:00 运行 |
+| macOS 或 Linux 普通用户，手动备份 | `bakctl` | 设置备份源和存储位置，按需运行 |
+
+普通用户与 root 各自使用独立配置。以后用相同的命令打开，就能看到之前创建的任务。
+
+1. **设置第一份备份。** 选择文件、目录、SQLite 或 PostgreSQL，再选本地磁盘、S3 或 R2。默认保留最近 7 份。保存后选「立即备份并验证」，程序会取回刚生成的备份并试恢复。SQLite 还会检查数据库完整性，PostgreSQL 试恢复到 SQL 文件。
+2. **查看是否正常。** 再次打开菜单，首页会显示各任务最近成功时间、上次失败原因和下次执行时间。在支持 systemd 的 Linux 上，管理员可以修改执行时间或重新启用定时。
+3. **按日期找回数据。** 选「恢复备份」，按任务和本地时间挑选版本。按回车恢复到新路径，完成后终端会显示绝对路径。
+
+操作中输入 `/back` 返回首页，首页输入 `0` 退出。已有脚本可以继续使用下列子命令，`bakctl --help` 可查看用法。
+
+### 使用命令行设置任务
 
 以 Linux 服务器上的 `/var/www/uploads` 为例。系统级任务统一使用 `sudo`，避免混用普通用户和 root 的配置；macOS 手动使用时省略 `--every`。
 
@@ -262,7 +278,7 @@ systemctl status bakctl-uploads.timer
 journalctl -u bakctl-uploads.service --since today
 ```
 
-配置写入、上传、保留清理或定时器安装失败都会返回非零退出码。定时器安装失败时，任务配置仍保留便于排查；修复权限或 systemd 环境后，删除该任务再重新添加。不要只看“配置已保存”就认为 timer 已启用，应确认 `systemctl list-timers` 中的下一次执行时间。
+配置写入、上传、保留清理或定时器安装失败都会返回非零退出码。定时器安装失败时，任务配置仍保留便于排查；修复权限或 systemd 环境后，打开菜单选择「修改 / 重新启用定时」。不要只看“配置已保存”就认为 timer 已启用，应确认 `systemctl list-timers` 中的下一次执行时间。
 
 <details>
 <summary><strong>任务管理与并发规则</strong></summary>
@@ -287,6 +303,34 @@ systemd unit 名称为 `bakctl-<任务名>.service/.timer`，在系统范围共�
 
 当前备份包含格式版本和源类型，新版能够明确区分单文件、目录和数据库输出，并能读取 v1 的 gzip/AES-GCM 备份。**旧版程序无法读取新格式**，升级后请保留新版二进制用于恢复。
 
+### 查看历史和选择恢复版本
+
+脚本可通过 `backups` 列出版本，再传入完整对象键恢复指定的一份。
+
+```bash
+sudo bakctl backups uploads
+sudo bakctl restore uploads --backup '<从列表复制的完整对象键>' --to /var/tmp/uploads-restored
+```
+
+列表按存储修改时间从新到旧显示，每行包含 UTC 时间、字节数和完整对象键。`--backup` 需要带上列表中的前缀，且只能选择当前任务的备份。省略时仍恢复最新一份。加密备份默认使用任务配置中的密码，恢复使用旧密码加密的版本时可用 `--key` 指定。
+
+### 原机器或配置丢失时独立恢复
+
+`recover` 直接读取一个备份文件或一个 S3/R2 对象，无需原机器、任务配置或原始数据源。恢复目标必须是尚不存在的路径。请保留加密备份的 `.enc` 后缀，并提供离线保存的密码。未加密备份可省略 `--key`。
+
+```bash
+# 已从独立磁盘取回或从存储下载了备份文件
+bakctl recover --file '/mnt/backup/<备份文件名>.bak.gz.enc' \
+  --to /var/tmp/uploads-restored --key "$BACKUP_PASSWORD"
+
+# 从 S3/R2 直接恢复已知对象，BACKUP_OBJECT 为带前缀的完整对象键
+bakctl recover --bucket backups --object "$BACKUP_OBJECT" \
+  --endpoint 'https://<account-id>.r2.cloudflarestorage.com' --region auto \
+  --to /var/tmp/uploads-restored --key "$BACKUP_PASSWORD"
+```
+
+S3/R2 恢复从环境变量 `AWS_ACCESS_KEY_ID` 和 `AWS_SECRET_ACCESS_KEY` 读取静态凭据，凭据需允许读取指定对象。可在存储控制台查找完整对象键。AWS S3 请填入 bucket 对应的区域和终端节点。建议在原机器之外保存对象位置、存储连接信息和解密密码。
+
 <details>
 <summary><strong>恢复 v1 旧版备份</strong> · 显式指定源类型</summary>
 
@@ -297,6 +341,8 @@ sudo bakctl restore old-file --to /var/tmp/file-restored --legacy-type file
 sudo bakctl restore old-directory --to /var/tmp/dir-restored --legacy-type directory
 sudo bakctl restore old-db --to /var/tmp/db-restored --legacy-type raw
 ```
+
+独立恢复也支持 `--legacy-type`，可用 `bakctl recover --file <备份文件> --to <新路径> --legacy-type raw` 还原旧数据库备份。PostgreSQL 备份恢复为 SQL 文件，导入步骤见上文。
 
 </details>
 

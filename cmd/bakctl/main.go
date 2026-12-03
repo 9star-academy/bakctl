@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"os/signal"
 	"syscall"
@@ -20,11 +19,5 @@ func run() int {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
-	app, err := cli.New(version, os.Stdout, os.Stderr)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "初始化失败: %v\n", err)
-		return 1
-	}
-
-	return app.Run(ctx, os.Args[1:])
+	return cli.Execute(ctx, version, os.Stdout, os.Stderr, os.Args[1:])
 }

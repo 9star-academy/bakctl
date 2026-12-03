@@ -401,3 +401,29 @@ func TestIntervalTimerStartsRelativeToActivation(t *testing.T) {
 		t.Fatalf("interval timer must wait after activation instead of firing immediately on an older boot:\n%s", timer)
 	}
 }
+
+func TestMenuTimerStatusReflectsSystemd(t *testing.T) {
+	s, _ := testScheduler(t)
+	ctx := context.Background()
+	state, _, err := s.TimerStatus(ctx, "db", "6h")
+	if err != nil || !strings.Contains(state, "未启用") {
+		t.Fatalf("%s, %v", state, err)
+	}
+	if err := s.InstallTimer(ctx, "db", "6h"); err != nil {
+		t.Fatal(err)
+	}
+	s.command = func(_ context.Context, _ string, args ...string) ([]byte, error) {
+		if args[0] == "show" {
+			return []byte("ActiveState=active\nUnitFileState=enabled\n"), nil
+		}
+		return []byte("Mon 2026-12-07 03:00:00 UTC 2h left - - bakctl-db.timer bakctl-db.service"), nil
+	}
+	state, next, err := s.TimerStatus(ctx, "db", "6h")
+	if state != "已启用" || next != "Mon 2026-12-07 03:00:00 UTC" || err != nil {
+		t.Fatalf("%s %s %v", state, next, err)
+	}
+	state, _, err = s.TimerStatus(ctx, "db", "4h")
+	if state != "定时设置待重新应用" || err != nil {
+		t.Fatalf("%s %v", state, err)
+	}
+}

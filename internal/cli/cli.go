@@ -21,13 +21,17 @@ import (
 const helpText = `bakctl — 一行命令搞定服务器数据库与目录的定时加密备份
 
 用法:
+  bakctl                                打开终端菜单，设置、查看或恢复备份
+  bakctl menu                           显式打开菜单
   bakctl target add <名称> [选项]       配置云端存储目标 (Cloudflare R2 / AWS S3 / 本地)
   bakctl target list                    查看已配置的存储目标
   bakctl target rm <名称>               删除存储目标
   bakctl add <任务名> [选项]            注册定时备份任务 (支持 SQLite / PG / 文件目录)
   bakctl run <任务名>                   立即手动执行一次备份任务
   bakctl list                           查看所有备份任务状态、大小及最近执行情况
-  bakctl restore <任务名> --to <路径>    拉取最新备份并自动解密恢复
+  bakctl backups <任务名>                查看备份历史和完整对象键
+  bakctl restore <任务名> --to <路径>    恢复最新备份；用 --backup 指定版本
+  bakctl recover --help                  从备份文件或 S3/R2 对象独立恢复
   bakctl rm <任务名>                    删除备份任务及对应的 systemd 定时器
   bakctl --version                      查看版本信息
 
@@ -69,6 +73,29 @@ type App struct {
 }
 
 func New(version string, out, errOut io.Writer) (*App, error) {
+	a := newApp(version, out, errOut)
+	if err := a.loadConfig(); err != nil {
+		return nil, err
+	}
+	return a, nil
+}
+
+// Execute dispatches standalone recovery without opening the job configuration.
+func Execute(ctx context.Context, version string, out, errOut io.Writer, args []string) int {
+	a := newApp(version, out, errOut)
+	if len(args) == 0 || args[0] != "recover" {
+		if err := a.loadConfig(); err != nil {
+			fmt.Fprintf(a.Err, "初始化失败: %v\n", err)
+			return 1
+		}
+	}
+	if len(args) == 0 && isTerminal(os.Stdin) && isTerminal(a.Out) {
+		args = []string{"menu"}
+	}
+	return a.Run(ctx, args)
+}
+
+func newApp(version string, out, errOut io.Writer) *App {
 	if out == nil {
 		out = os.Stdout
 	}
@@ -76,19 +103,17 @@ func New(version string, out, errOut io.Writer) (*App, error) {
 		errOut = os.Stderr
 	}
 
+	return &App{Version: version, Out: out, Err: errOut, Engine: backup.NewEngine()}
+}
+
+func (a *App) loadConfig() error {
 	cfg, err := config.Load("")
 	if err != nil {
-		return nil, err
+		return err
 	}
-
-	return &App{
-		Version:   version,
-		Out:       out,
-		Err:       errOut,
-		Config:    cfg,
-		Engine:    backup.NewEngine(),
-		Scheduler: scheduler.NewScheduler(),
-	}, nil
+	a.Config = cfg
+	a.Scheduler = scheduler.NewScheduler()
+	return nil
 }
 
 func (a *App) Run(ctx context.Context, args []string) int {
@@ -101,6 +126,12 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	subArgs := args[1:]
 
 	switch cmd {
+	case "menu":
+		if len(subArgs) != 0 {
+			fmt.Fprintln(a.Err, "用法: bakctl menu")
+			return 1
+		}
+		return a.menu(ctx, os.Stdin)
 	case "target":
 		return a.runTarget(ctx, subArgs)
 	case "add":
@@ -111,8 +142,12 @@ func (a *App) Run(ctx context.Context, args []string) int {
 		return a.runList(ctx)
 	case "rm", "delete":
 		return a.runRemove(ctx, subArgs)
+	case "backups":
+		return a.runBackups(ctx, subArgs)
 	case "restore":
 		return a.runRestore(ctx, subArgs)
+	case "recover":
+		return a.runRecover(ctx, subArgs)
 	case "-v", "--version", "version":
 		fmt.Fprintf(a.Out, "bakctl version %s\n", a.Version)
 		return 0
@@ -311,7 +346,7 @@ func (a *App) runAdd(ctx context.Context, args []string) int {
 
 	if *every != "" {
 		if err := a.Scheduler.InstallTimer(ctx, jobName, *every); err != nil {
-			fmt.Fprintf(a.Err, "安装 systemd 定时器失败: %v\n配置已保存但自动调度未启用；修正环境后删除任务并重新添加。\n", err)
+			fmt.Fprintf(a.Err, "安装 systemd 定时器失败: %v\n配置已保存但自动调度未启用；修正环境后可在终端菜单选择「修改 / 重新启用定时」。\n", err)
 			return 1
 		} else {
 			fmt.Fprintf(a.Out, "  - 自动调度: ✔ 已成功注册并启动 systemd timer (%s)\n", *every)
@@ -322,6 +357,10 @@ func (a *App) runAdd(ctx context.Context, args []string) int {
 }
 
 func (a *App) runBackupNow(ctx context.Context, args []string) int {
+	return a.backupNow(ctx, args, false)
+}
+
+func (a *App) backupNow(ctx context.Context, args []string, verify bool) int {
 	if len(args) == 0 {
 		fmt.Fprintln(a.Err, "用法: bakctl run <任务名>")
 		return 1
@@ -376,6 +415,12 @@ func (a *App) runBackupNow(ctx context.Context, args []string) int {
 	fmt.Fprintf(a.Out, "==> 正在执行备份任务 [%s]...\n", jobName)
 	res, err := a.Engine.RunBackup(ctx, job, target)
 
+	if err == nil && verify {
+		fmt.Fprintln(a.Out, "备份已保存，正在从存储中试恢复…")
+		if verifyErr := a.verifyArtifact(ctx, job, target, res.FileName); verifyErr != nil {
+			err = fmt.Errorf("备份已保存，试恢复失败: %w", verifyErr)
+		}
+	}
 	job.LastRunAt = time.Now()
 	if err != nil {
 		job.LastStatus = "FAILED"
@@ -405,6 +450,9 @@ func (a *App) runBackupNow(ctx context.Context, args []string) int {
 	fmt.Fprintf(a.Out, "  - 压缩前大小: %.2f MB\n", float64(res.OriginalSize)/(1024*1024))
 	fmt.Fprintf(a.Out, "  - 最终大小: %.2f MB (%s)\n", float64(res.CompressedSize)/(1024*1024), encStr)
 
+	if verify {
+		fmt.Fprintln(a.Out, "验证通过，刚生成的备份已成功试恢复。")
+	}
 	return 0
 }
 
@@ -488,89 +536,6 @@ func (a *App) runRemove(ctx context.Context, args []string) int {
 		return 1
 	}
 	fmt.Fprintf(a.Out, "✔ 备份任务 %s 及定时器已删除（已有备份文件保留）\n", jobName)
-	return 0
-}
-
-func (a *App) runRestore(ctx context.Context, args []string) int {
-	if len(args) == 0 {
-		fmt.Fprintln(a.Err, "用法: bakctl restore <任务名> --to <本地恢复路径> [--key <密码>]")
-		return 1
-	}
-
-	jobName := args[0]
-	release, err := a.Config.LockJob(jobName)
-	if err != nil {
-		fmt.Fprintln(a.Err, err)
-		return 1
-	}
-	defer release()
-	latestConfig, err := config.Load(a.Config.Path())
-	if err != nil {
-		fmt.Fprintln(a.Err, err)
-		return 1
-	}
-	a.Config = latestConfig
-	job, ok := a.Config.GetJob(jobName)
-	if !ok {
-		fmt.Fprintf(a.Err, "未找到任务: %s\n", jobName)
-		return 1
-	}
-
-	targetName := strings.Split(job.Target, ":")[0]
-	target, ok := a.Config.GetTarget(targetName)
-	if !ok {
-		fmt.Fprintf(a.Err, "未找到存储目标: %s\n", targetName)
-		return 1
-	}
-
-	fs := flag.NewFlagSet("restore", flag.ContinueOnError)
-	fs.SetOutput(a.Err)
-	dest := fs.String("to", "", "本地恢复路径，必须尚不存在")
-	fs.StringVar(dest, "dest", "", "--to 的兼容别名")
-	legacyType := fs.String("legacy-type", "", "旧版备份类型：file、directory 或 raw")
-	key := fs.String("key", job.EncryptKey, "解密密码")
-
-	if err := fs.Parse(args[1:]); err != nil {
-		return 1
-	}
-
-	if *dest == "" {
-		fmt.Fprintln(a.Err, "❌ 错误: 必须指定恢复路径 (--to)")
-		return 1
-	}
-
-	client, err := storage.NewClient(target)
-	if err != nil {
-		fmt.Fprintf(a.Err, "连接存储失败: %v\n", err)
-		return 1
-	}
-
-	files, err := backup.ListJobBackups(ctx, client, job)
-	if err != nil || len(files) == 0 {
-		fmt.Fprintf(a.Err, "❌ 远端未找到该任务的任何备份文件: %v\n", err)
-		return 1
-	}
-
-	// Pick latest
-	latest := files[len(files)-1].Path
-	fmt.Fprintf(a.Out, "==> 正在从远端拉取最新备份: %s ...\n", latest)
-
-	absDest, err := filepath.Abs(*dest)
-	if err != nil {
-		fmt.Fprintln(a.Err, err)
-		return 1
-	}
-	if *legacyType != "" {
-		err = a.Engine.RestoreWithType(ctx, client, latest, *key, absDest, *legacyType)
-	} else {
-		err = a.Engine.RestoreForSource(ctx, client, latest, *key, absDest, job.Source)
-	}
-	if err != nil {
-		fmt.Fprintf(a.Err, "❌ 恢复失败: %v\n", err)
-		return 1
-	}
-
-	fmt.Fprintf(a.Out, "✔ 数据已成功解密恢复至: %s\n", absDest)
 	return 0
 }
 
