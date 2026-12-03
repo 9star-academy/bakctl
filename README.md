@@ -5,7 +5,7 @@
   <p>文件 · 目录 · SQLite · PostgreSQL<br />gzip 压缩 · 可选 AES-256-GCM 加密 · 本地 / S3 存储 · systemd 定时</p>
 
   <p>
-    <a href="https://github.com/9star-academy/bakctl/releases/tag/v1.1.0-rc.3"><img src="https://img.shields.io/badge/release-v1.1.0--rc.3-38bdf8?style=flat-square" alt="Release v1.1.0-rc.3（预发布）" /></a>
+    <a href="https://github.com/9star-academy/bakctl/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/release-v1.1.0-38bdf8?style=flat-square" alt="Release v1.1.0（正式版）" /></a>
     <a href="https://github.com/9star-academy/bakctl/actions/workflows/ci.yml"><img src="https://github.com/9star-academy/bakctl/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI 构建状态" /></a>
     <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.24%2B-00ADD8?style=flat-square&amp;logo=go&amp;logoColor=white" alt="Go 1.24 或更新版本" /></a>
     <a href="#install"><img src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS-64748b?style=flat-square" alt="Linux 和 macOS" /></a>
@@ -23,7 +23,7 @@
   </p>
 </div>
 
-> **v1.1.0-rc.3 预发布版**加入交互式菜单与独立恢复。已有任务会直接出现在首页。首次使用可从[安装](#install)开始，升级内容见[发布说明](docs/releases/v1.1.0-rc.3.md)。
+> **v1.1.0 正式版**加入交互式菜单与独立恢复。已有任务会直接出现在首页。首次使用可从[安装](#install)开始，升级内容见[发布说明](docs/releases/v1.1.0.md)。
 
 <a id="features"></a>
 
@@ -55,15 +55,15 @@
 支持 Linux / macOS 的 `amd64` 与 `arm64`。需要 `curl`，以及 `sha256sum` 或 macOS 的 `shasum`：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/9star-academy/bakctl/v1.1.0-rc.3/scripts/install.sh -o /tmp/bakctl-install.sh
-sudo env BAKCTL_VERSION=v1.1.0-rc.3 bash /tmp/bakctl-install.sh
+curl -fsSL https://raw.githubusercontent.com/9star-academy/bakctl/v1.1.0/scripts/install.sh -o /tmp/bakctl-install.sh
+sudo env BAKCTL_VERSION=v1.1.0 bash /tmp/bakctl-install.sh
 bakctl --version
 ```
 
 预期输出：
 
 ```text
-bakctl version v1.1.0-rc.3
+bakctl version v1.1.0
 ```
 
 安装脚本会校验 Release 的 `SHA256SUMS`，再原子替换程序；网络或校验失败会保留已安装版本。不指定 `BAKCTL_VERSION` 时仅查询最新正式 Release，不会选择 RC。缺少校验和的旧 Release 会明确安装失败。
@@ -74,7 +74,7 @@ bakctl version v1.1.0-rc.3
 安装到个人目录：
 
 ```bash
-BAKCTL_VERSION=v1.1.0-rc.3 BAKCTL_INSTALL_DIR="$HOME/.local/bin" bash /tmp/bakctl-install.sh
+BAKCTL_VERSION=v1.1.0 BAKCTL_INSTALL_DIR="$HOME/.local/bin" bash /tmp/bakctl-install.sh
 ```
 
 请将 `$HOME/.local/bin` 加入 `PATH`；也可通过 `BAKCTL_VERSION=vX.Y.Z` 固定其他已发布版本。
