@@ -1,8 +1,8 @@
 <div align="center">
-  <img src="docs/assets/bakctl-banner.svg" alt="bakctl — 轻量的服务器备份与恢复工具" width="100%" />
+  <img src="docs/assets/hero-banner.svg" alt="bakctl — 轻量的服务器备份与恢复工具" width="100%" />
 
   <p><strong>在终端里设置备份、查看运行状态，按日期找回文件。</strong></p>
-  <p>文件 · 目录 · SQLite · PostgreSQL<br />gzip 压缩 · 可选 AES-256-GCM 加密 · 本地 / S3 存储 · systemd 定时</p>
+  <p>文件 · 目录（支持 <code>--exclude</code>）· SQLite · PostgreSQL<br />gzip 压缩 · 可选 AES-256-GCM 加密 · 本地 / S3 / R2 · 试恢复校验 · systemd 定时</p>
 
   <p>
     <a href="https://github.com/9star-academy/bakctl/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/release-v1.1.0-38bdf8?style=flat-square" alt="Release v1.1.0（正式版）" /></a>
@@ -19,7 +19,8 @@
     <a href="#cloud-storage">云存储</a> ·
     <a href="#databases">数据库</a> ·
     <a href="#operations">配置与排查</a> ·
-    <a href="#restore">恢复验收</a>
+    <a href="#restore">恢复验收</a> ·
+    <a href="#九星学院运维套件">九星套件</a>
   </p>
 </div>
 
@@ -114,23 +115,26 @@ sudo install -m 0755 bakctl /usr/local/bin/bakctl
 
 以 Linux 服务器上的 `/var/www/uploads` 为例。系统级任务统一使用 `sudo`，避免混用普通用户和 root 的配置；macOS 手动使用时省略 `--every`。
 
-### 1. 添加存储目标
+### 1. 添加并测试存储目标
 
-目标目录须位于备份源之外。使用独立磁盘或远端存储，才能覆盖本机磁盘故障场景。
+目标目录须位于备份源之外。使用独立磁盘或远端存储，才能覆盖本机磁盘故障场景。配置完本地或 S3/R2 后，可直接运行 `target test` 验证读写与删除权限：
 
 ```bash
 sudo bakctl target add local-disk --type local --path /var/backups/bakctl
+sudo bakctl target test local-disk
 ```
 
 ### 2. 创建备份任务
 
-每天 **03:00** 执行，保留最新 **14 份**，并启用加密。不传 `--every` 即为手动任务。
+每天 **03:00** 执行，保留最新 **14 份**，并启用加密。不传 `--every` 即为手动任务；目录备份可通过 `--exclude`（可重复或逗号分隔）排除 `node_modules`、`.git`、`*.log` 等大目录与临时文件：
 
 ```bash
 sudo bakctl add uploads \
   --src /var/www/uploads \
   --to local-disk:uploads \
   --every 'day@03:00' \
+  --exclude node_modules \
+  --exclude '*.log' \
   --keep 14 \
   --encrypt-key '<请替换为高强度备份密码>'
 ```
@@ -138,9 +142,9 @@ sudo bakctl add uploads \
 ### 3. 备份，并验证恢复
 
 ```bash
-# 立即运行并查看结果
-sudo bakctl run uploads
-sudo bakctl list
+# 立即运行并自动拉回试恢复校验（--verify）
+sudo bakctl run uploads --verify
+sudo bakctl list          # 支持 --json 供脚本采集
 
 # 恢复到一个尚不存在的新目录，避免覆盖线上文件
 sudo bakctl restore uploads --to /var/tmp/uploads-restored
@@ -284,9 +288,10 @@ journalctl -u bakctl-uploads.service --since today
 <summary><strong>任务管理与并发规则</strong></summary>
 
 ```bash
-sudo bakctl list          # 查看任务
-sudo bakctl target list   # 查看存储目标
-sudo bakctl rm uploads    # 删除任务；已存储的备份会保留
+sudo bakctl list              # 查看任务（支持 --json）
+sudo bakctl target list       # 查看存储目标
+sudo bakctl target test my-r2 # 测试存储读写与删除权限
+sudo bakctl rm uploads        # 删除任务；已存储的备份会保留
 ```
 
 任务和目标名称需为 1–128 位字母、数字、点、下划线或连字符，并以字母或数字开头。同名 target 和 job 会被拒绝，避免意外替换备份位置或密钥。删除任务不会删除已经存储的备份；重新配置时保留原目标、任务名、前缀和密码，才能继续发现并恢复原备份。仍被任务引用的 target 不能删除。
@@ -379,6 +384,15 @@ bash -n scripts/install.sh
 S3 测试使用隔离的 HTTP transport，systemd 测试使用临时目录与替代执行器。这些测试不代表已在你的云账号或实际 Linux 服务管理器上通过验收，部署时还应完成真实上传、下载、清理和 timer 触发检查。
 
 本次修复的验证记录和部署验收步骤见 [docs/testing.md](docs/testing.md)。
+
+## 九星学院运维套件
+
+| 工具 | 职责 | 核心特点 |
+| --- | --- | --- |
+| [ShellReady](https://github.com/9star-academy/ShellReady) | 新机终端与 BBR | 一条命令配好 Zsh、Starship、Atuin、zoxide、trzsz 与 BBR |
+| [servctl](https://github.com/9star-academy/servctl) | 常驻服务托管 | systemd service、原子回滚、持久化健康探活、环境变量增量管理 |
+| **bakctl**（当前） | 加密冷备与恢复 | 文件 / SQLite / PostgreSQL、AES-256-GCM、本地 / S3 / R2、试恢复校验 |
+| [cronctl](https://github.com/9star-academy/cronctl) | 定时调度与告警 | systemd timer、同环境试跑、7 次节拍趋势、Bark / TG / 飞书 / 钉钉推送（可托管 `bakctl run` 补齐失败推送） |
 
 ## License
 

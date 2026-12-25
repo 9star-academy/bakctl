@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 476" width="100%" role="img" aria-label="bakctl banner">
+  <rect x="0.5" y="0.5" width="959" height="475" rx="10" fill="#151618" stroke="#282c31"/>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', monospace">
+    <text x="42" y="44" font-size="13.5" fill="#82878d">$ <tspan fill="#ecece8">curl -fsSL https://raw.githubusercontent.com/9star-academy/bakctl/main/scripts/install.sh | sudo bash</tspan></text>
+    <path d="M111.0 84.2H118.8V94.5 M111.0 88.2H114.8V94.5 M203.0 84.2H210.8V94.5 M203.0 88.2H206.8V94.5 M249.0 84.2H256.8V94.5 M249.0 88.2H252.8V94.5 M306.5 84.2H314.2V94.5 M306.5 88.2H310.2V94.5 M398.5 84.2H406.2V94.5 M398.5 88.2H402.2V94.5 M502.0 84.2H509.8V94.5 M502.0 88.2H505.8V94.5 M536.5 84.2H544.2V94.5 M536.5 88.2H540.2V94.5 M68.8 111.0V100.8H76.5 M72.8 111.0V104.8H76.5 M76.5 100.8H88.0 M76.5 104.8H88.0 M88.0 100.8H99.5 M88.0 104.8H99.5 M122.5 100.8H130.2V111.0 M122.5 104.8H126.2V111.0 M160.8 111.0V100.8H168.5 M164.8 111.0V104.8H168.5 M168.5 100.8H180.0 M168.5 104.8H180.0 M180.0 100.8H191.5 M180.0 104.8H191.5 M214.5 100.8H222.2V111.0 M214.5 104.8H218.2V111.0 M252.8 94.5V111.0 M256.8 94.5V111.0 M298.8 111.0V100.8H306.5 M302.8 111.0V104.8H306.5 M306.5 104.8H314.2V94.5 M306.5 100.8H310.2V94.5 M344.8 111.0V100.8H352.5 M348.8 111.0V104.8H352.5 M352.5 100.8H364.0 M352.5 104.8H364.0 M364.0 100.8H375.5 M364.0 104.8H375.5 M375.5 100.8H387.0 M375.5 104.8H387.0 M387.0 100.8H398.5 M387.0 104.8H398.5 M398.5 104.8H406.2V94.5 M398.5 100.8H402.2V94.5 M413.8 94.5V104.8H421.5 M417.8 94.5V100.8H421.5 M421.5 100.8H433.0 M421.5 104.8H433.0 M433.0 100.8H444.5 M433.0 104.8H444.5 M471.2 111.0V100.8H479.0 M475.2 111.0V104.8H479.0 M479.0 100.8H490.5 M479.0 104.8H490.5 M490.5 100.8H502.0 M490.5 104.8H502.0 M502.0 104.8H509.8V94.5 M502.0 100.8H505.8V94.5 M540.2 94.5V111.0 M544.2 94.5V111.0 M114.8 127.5V117.2H122.5 M118.8 127.5V121.2H122.5 M122.5 121.2H130.2V111.0 M122.5 117.2H126.2V111.0 M218.2 111.0V127.5 M222.2 111.0V127.5 M287.2 127.5V117.2H295.0 M291.2 127.5V121.2H295.0 M295.0 121.2H302.8V111.0 M295.0 117.2H298.8V111.0 M344.8 111.0V127.5 M348.8 111.0V127.5 M471.2 111.0V127.5 M475.2 111.0V127.5 M540.2 111.0V127.5 M544.2 111.0V127.5 M68.8 144.0V133.8H76.5 M72.8 144.0V137.8H76.5 M76.5 133.8H88.0 M76.5 137.8H88.0 M88.0 133.8H99.5 M88.0 137.8H99.5 M122.5 133.8H130.2V144.0 M122.5 137.8H126.2V144.0 M160.8 144.0V133.8H168.5 M164.8 144.0V137.8H168.5 M168.5 133.8H180.0 M168.5 137.8H180.0 M180.0 133.8H191.5 M180.0 137.8H191.5 M218.2 127.5V144.0 M222.2 127.5V144.0 M252.8 144.0V133.8H260.5 M256.8 144.0V137.8H260.5 M260.5 133.8H272.0 M260.5 137.8H272.0 M295.0 133.8H302.8V144.0 M295.0 137.8H298.8V144.0 M344.8 127.5V144.0 M348.8 127.5V144.0 M471.2 127.5V144.0 M475.2 127.5V144.0 M540.2 127.5V144.0 M544.2 127.5V144.0 M114.8 160.5V150.2H122.5 M118.8 160.5V154.2H122.5 M122.5 154.2H130.2V144.0 M122.5 150.2H126.2V144.0 M160.8 144.0V160.5 M164.8 144.0V160.5 M218.2 144.0V160.5 M222.2 144.0V160.5 M252.8 144.0V160.5 M256.8 144.0V160.5 M306.5 150.2H314.2V160.5 M306.5 154.2H310.2V160.5 M321.8 144.0V154.2H329.5 M325.8 144.0V150.2H329.5 M398.5 150.2H406.2V160.5 M398.5 154.2H402.2V160.5 M471.2 144.0V160.5 M475.2 144.0V160.5 M594.0 150.2H601.8V160.5 M594.0 154.2H597.8V160.5 M45.8 160.5V170.8H53.5 M49.8 160.5V166.8H53.5 M53.5 166.8H65.0 M53.5 170.8H65.0 M65.0 166.8H76.5 M65.0 170.8H76.5 M76.5 166.8H88.0 M76.5 170.8H88.0 M88.0 166.8H99.5 M88.0 170.8H99.5 M99.5 166.8H111.0 M99.5 170.8H111.0 M111.0 170.8H118.8V160.5 M111.0 166.8H114.8V160.5 M137.8 160.5V170.8H145.5 M141.8 160.5V166.8H145.5 M145.5 166.8H157.0 M145.5 170.8H157.0 M157.0 170.8H164.8V160.5 M157.0 166.8H160.8V160.5 M195.2 160.5V170.8H203.0 M199.2 160.5V166.8H203.0 M203.0 166.8H214.5 M203.0 170.8H214.5 M214.5 170.8H222.2V160.5 M214.5 166.8H218.2V160.5 M229.8 160.5V170.8H237.5 M233.8 160.5V166.8H237.5 M237.5 166.8H249.0 M237.5 170.8H249.0 M249.0 170.8H256.8V160.5 M249.0 166.8H252.8V160.5 M287.2 160.5V170.8H295.0 M291.2 160.5V166.8H295.0 M295.0 166.8H306.5 M295.0 170.8H306.5 M306.5 170.8H314.2V160.5 M306.5 166.8H310.2V160.5 M333.2 160.5V170.8H341.0 M337.2 160.5V166.8H341.0 M341.0 166.8H352.5 M341.0 170.8H352.5 M352.5 166.8H364.0 M352.5 170.8H364.0 M364.0 166.8H375.5 M364.0 170.8H375.5 M375.5 166.8H387.0 M375.5 170.8H387.0 M387.0 166.8H398.5 M387.0 170.8H398.5 M398.5 170.8H406.2V160.5 M398.5 166.8H402.2V160.5 M448.2 160.5V170.8H456.0 M452.2 160.5V166.8H456.0 M456.0 166.8H467.5 M456.0 170.8H467.5 M467.5 170.8H475.2V160.5 M467.5 166.8H471.2V160.5 M517.2 160.5V170.8H525.0 M521.2 160.5V166.8H525.0 M525.0 166.8H536.5 M525.0 170.8H536.5 M536.5 166.8H548.0 M536.5 170.8H548.0 M548.0 166.8H559.5 M548.0 170.8H559.5 M559.5 166.8H571.0 M559.5 170.8H571.0 M571.0 166.8H582.5 M571.0 170.8H582.5 M582.5 166.8H594.0 M582.5 170.8H594.0 M594.0 170.8H601.8V160.5 M594.0 166.8H597.8V160.5" fill="none" stroke="#25524f" stroke-width="1.35" stroke-linecap="square"/>
+  <g fill="#4ea8a2">
+    <rect x="42.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="53.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="65.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="76.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="88.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="99.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="145.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="157.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="168.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="180.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="191.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="226.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="237.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="283.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="295.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="329.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="341.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="352.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="364.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="375.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="387.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="410.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="421.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="433.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="444.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="456.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="467.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="479.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="490.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="513.5" y="78.0" width="11.9" height="16.9"/>
+    <rect x="525.0" y="78.0" width="11.9" height="16.9"/>
+    <rect x="42.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="53.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="99.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="111.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="134.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="145.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="191.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="203.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="226.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="237.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="272.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="283.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="318.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="329.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="444.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="456.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="513.5" y="94.5" width="11.9" height="16.9"/>
+    <rect x="525.0" y="94.5" width="11.9" height="16.9"/>
+    <rect x="42.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="53.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="65.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="76.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="88.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="99.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="134.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="145.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="157.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="168.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="180.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="191.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="203.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="226.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="237.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="249.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="260.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="272.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="318.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="329.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="444.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="456.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="513.5" y="111.0" width="11.9" height="16.9"/>
+    <rect x="525.0" y="111.0" width="11.9" height="16.9"/>
+    <rect x="42.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="53.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="99.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="111.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="134.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="145.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="191.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="203.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="226.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="237.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="272.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="283.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="318.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="329.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="444.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="456.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="513.5" y="127.5" width="11.9" height="16.9"/>
+    <rect x="525.0" y="127.5" width="11.9" height="16.9"/>
+    <rect x="42.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="53.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="65.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="76.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="88.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="99.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="134.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="145.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="191.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="203.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="226.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="237.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="283.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="295.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="329.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="341.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="352.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="364.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="375.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="387.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="444.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="456.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="513.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="525.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="536.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="548.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="559.5" y="144.0" width="11.9" height="16.9"/>
+    <rect x="571.0" y="144.0" width="11.9" height="16.9"/>
+    <rect x="582.5" y="144.0" width="11.9" height="16.9"/>
+  </g>
+    <text x="42" y="210" font-size="14" font-weight="700" fill="#ffffff">bakctl v1.2.0 <tspan font-weight="400" fill="#82878d">— 文件、SQLite、PostgreSQL 加密冷备与按日恢复</tspan></text>
+    <text x="42" y="232" font-size="13" fill="#82878d">作者：<tspan fill="#4ea8a2">tangbaichuan</tspan>  |  GitHub：<tspan fill="#ecece8">https://github.com/9star-academy/bakctl</tspan></text>
+    <line x1="42" y1="246" x2="918" y2="246" stroke="#282c31" stroke-width="1"/>
+    <text x="42" y="268" font-size="13.5" fill="#67bd9d">✓</text><text x="62" y="268" font-size="13.5" fill="#ecece8">[1/3] 环境校验</text><text x="206" y="268" font-size="13.5" fill="#82878d">Linux amd64 · sqlite3 · pg_dump 就绪</text><text x="42" y="291" font-size="13.5" fill="#67bd9d">✓</text><text x="62" y="291" font-size="13.5" fill="#ecece8">[2/3] 校验产物</text><text x="206" y="291" font-size="13.5" fill="#82878d">bakctl-linux-amd64 · SHA256SUMS 通过</text><text x="42" y="314" font-size="13.5" fill="#67bd9d">✓</text><text x="62" y="314" font-size="13.5" fill="#ecece8">[3/3] 安装完成</text><text x="206" y="314" font-size="13.5" fill="#82878d">bakctl 已安装至 /usr/local/bin/bakctl</text><text x="42" y="347" font-size="12.5" fill="#82878d">九星学院工具链（github.com/9star-academy）</text><text x="58" y="369" font-size="13" fill="#82878d">ShellReady</text><text x="176" y="369" font-size="13" fill="#82878d">服务器终端与 BBR</text><text x="58" y="391" font-size="13" fill="#82878d">servctl</text><text x="176" y="391" font-size="13" fill="#82878d">常驻服务托管</text><text x="42" y="413" font-size="13" font-weight="600" fill="#4ea8a2">&gt; bakctl</text><text x="176" y="413" font-size="13" fill="#4ea8a2">加密备份与恢复</text><text x="460" y="413" font-size="13" fill="#4ea8a2">[当前 v1.2.0]</text><text x="58" y="435" font-size="13" fill="#82878d">cronctl</text><text x="176" y="435" font-size="13" fill="#82878d">定时任务与告警</text>
+  </g>
+</svg>
