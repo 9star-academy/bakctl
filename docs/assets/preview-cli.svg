@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="100%" role="img" aria-label="bakctl · 终端实机示例">
+  <rect x="0.5" y="0.5" width="959" height="389" rx="10" fill="#151618" stroke="#282c31"/>
+  <line x1="1" y1="36" x2="959" y2="36" stroke="#282c31" stroke-width="1"/>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'PingFang SC', monospace">
+    <text x="24" y="23" font-size="12" fill="#8b949e">bakctl · 终端实机示例</text>
+    <text x="936" y="23" font-size="11.5" fill="#6e7681" text-anchor="end">target test · run --verify · list</text>
+    <text x="28" y="66" font-size="13.5" fill="#80858c">$ <tspan fill="#ecece8">sudo bakctl target test my-r2</tspan></text>
+    <text x="28" y="90" font-size="13" fill="#67bd9d">✔ <tspan fill="#ecece8">存储目标 my-r2 (s3) 读写与删除测试通过 (312ms)</tspan></text>
+    <text x="28" y="126" font-size="13.5" fill="#80858c">$ <tspan fill="#ecece8">sudo bakctl run pg-prod --verify</tspan></text>
+    <text x="28" y="150" font-size="13" fill="#80858c">==&gt; 正在执行备份任务 [pg-prod]...</text>
+    <text x="28" y="174" font-size="13" fill="#67bd9d">✔ <tspan fill="#ecece8">备份成功完成！(耗时 1.82s)  压缩前 48.20 MB → 最终 9.40 MB (</tspan><tspan fill="#d4a76a">AES-256 加密</tspan><tspan fill="#ecece8">)</tspan></text>
+    <text x="28" y="198" font-size="13" fill="#67bd9d">✔ <tspan fill="#ecece8">验证通过，刚生成的备份已从 my-r2 拉回并成功试恢复。</tspan></text>
+    <line x1="28" y1="220" x2="932" y2="220" stroke="#282c31" stroke-width="1"/>
+    <text x="28" y="246" font-size="13.5" fill="#80858c">$ <tspan fill="#ecece8">sudo bakctl list</tspan></text>
+    <text x="28" y="274" font-size="12.5" fill="#80858c">JOB         SCHEDULE     SOURCE                        CIPHER    STATUS    LAST RUN</text>
+    <line x1="28" y1="284" x2="932" y2="284" stroke="#282c31" stroke-width="1"/>
+    <rect x="20" y="292" width="920" height="26" rx="3" fill="#212529"/>
+    <text x="28" y="310" font-size="13" fill="#ffffff" font-weight="700">pg-prod</text><text x="124" y="310" font-size="13" fill="#80858c">day@03:00</text><text x="228" y="310" font-size="13" fill="#ecece8">postgres://127.0.0.1/app</text><text x="468" y="310" font-size="13" fill="#d4a76a">AES-256</text><text x="548" y="310" font-size="13" fill="#67bd9d">SUCCESS</text><text x="628" y="310" font-size="13" fill="#80858c">12-25 03:00</text>
+    <text x="28" y="336" font-size="13" fill="#ecece8">app-db</text><text x="124" y="336" font-size="13" fill="#80858c">6h</text><text x="228" y="336" font-size="13" fill="#ecece8">sqlite:///var/lib/app.db</text><text x="468" y="336" font-size="13" fill="#d4a76a">AES-256</text><text x="548" y="336" font-size="13" fill="#67bd9d">SUCCESS</text><text x="628" y="336" font-size="13" fill="#80858c">12-25 18:00</text>
+    <text x="28" y="362" font-size="13" fill="#ecece8">uploads</text><text x="124" y="362" font-size="13" fill="#80858c">day@03:00</text><text x="228" y="362" font-size="13" fill="#ecece8">/var/www/uploads</text><text x="468" y="362" font-size="13" fill="#80858c">-</text><text x="548" y="362" font-size="13" fill="#67bd9d">SUCCESS</text><text x="628" y="362" font-size="13" fill="#80858c">12-25 03:05</text>
+  </g>
+</svg>
