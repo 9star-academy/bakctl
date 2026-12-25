@@ -65,7 +65,7 @@ func (e *Engine) RunBackup(ctx context.Context, job *config.BackupJob, target *c
 		return nil, err
 	}
 	gw := gzip.NewWriter(compressed)
-	originalSize, writeErr := writeSource(ctx, gw, source, kind, mode)
+	originalSize, writeErr := writeSource(ctx, gw, source, kind, mode, job.Excludes...)
 	gzipErr := gw.Close()
 	closeErr := compressed.Close()
 	if writeErr != nil {

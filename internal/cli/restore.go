@@ -166,6 +166,10 @@ func (a *App) runRestore(ctx context.Context, args []string) int {
 		fmt.Fprintf(a.Err, "❌ 恢复失败: %v\n", err)
 		return 1
 	}
-	fmt.Fprintf(a.Out, "✔ 数据已成功解密恢复至: %s\n", absDest)
+	if strings.HasSuffix(selected, ".enc") {
+		fmt.Fprintf(a.Out, "✔ 数据已成功解密恢复至: %s\n", absDest)
+	} else {
+		fmt.Fprintf(a.Out, "✔ 数据已成功恢复至: %s\n", absDest)
+	}
 	return 0
 }

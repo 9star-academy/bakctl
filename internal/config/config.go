@@ -34,6 +34,7 @@ type BackupJob struct {
 	Target        string    `json:"target"`
 	Schedule      string    `json:"schedule,omitempty"`
 	Keep          int       `json:"keep"`
+	Excludes      []string  `json:"excludes,omitempty"`
 	EncryptKey    string    `json:"encrypt_key,omitempty"`
 	WebhookURL    string    `json:"webhook_url,omitempty"` // Legacy configuration; notifications are not implemented.
 	CreatedAt     time.Time `json:"created_at"`

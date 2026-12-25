@@ -1,7 +1,9 @@
 package cli
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -10,12 +12,14 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"text/tabwriter"
 	"time"
 
 	"github.com/9star-academy/bakctl/internal/backup"
 	"github.com/9star-academy/bakctl/internal/config"
 	"github.com/9star-academy/bakctl/internal/scheduler"
 	"github.com/9star-academy/bakctl/internal/storage"
+	"github.com/9star-academy/bakctl/internal/ui"
 )
 
 const helpText = `bakctl — 一行命令搞定服务器数据库与目录的定时加密备份
@@ -25,13 +29,14 @@ const helpText = `bakctl — 一行命令搞定服务器数据库与目录的定
   bakctl menu                           显式打开菜单
   bakctl target add <名称> [选项]       配置云端存储目标 (Cloudflare R2 / AWS S3 / 本地)
   bakctl target list                    查看已配置的存储目标
+  bakctl target test <名称>             测试存储目标的写入、列举与清理权限
   bakctl target rm <名称>               删除存储目标
-  bakctl add <任务名> [选项]            注册定时备份任务 (支持 SQLite / PG / 文件目录)
-  bakctl run <任务名>                   立即手动执行一次备份任务
-  bakctl list                           查看所有备份任务状态、大小及最近执行情况
-  bakctl backups <任务名>                查看备份历史和完整对象键
-  bakctl restore <任务名> --to <路径>    恢复最新备份；用 --backup 指定版本
-  bakctl recover --help                  从备份文件或 S3/R2 对象独立恢复
+  bakctl add <任务名> [选项]            注册定时备份任务 (支持 SQLite / PG / 文件目录 / --exclude)
+  bakctl run <任务名> [--verify]        立即手动执行一次备份（加 --verify 立即试恢复校验）
+  bakctl list [--json]                  查看所有备份任务状态、大小及最近执行情况
+  bakctl backups <任务名>               查看备份历史和完整对象键
+  bakctl restore <任务名> --to <路径>   恢复最新备份；用 --backup 指定版本
+  bakctl recover --help                 从备份文件或 S3/R2 对象独立恢复
   bakctl rm <任务名>                    删除备份任务及对应的 systemd 定时器
   bakctl --version                      查看版本信息
 
@@ -139,7 +144,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	case "run":
 		return a.runBackupNow(ctx, subArgs)
 	case "list", "ls":
-		return a.runList(ctx)
+		return a.runList(ctx, subArgs)
 	case "rm", "delete":
 		return a.runRemove(ctx, subArgs)
 	case "backups":
@@ -227,6 +232,52 @@ func (a *App) runTarget(ctx context.Context, args []string) int {
 		fmt.Fprintf(a.Out, "✔ 存储目标 %s 添加成功 (%s)\n", name, *tType)
 		return 0
 
+	case "test":
+		if len(args) < 2 {
+			fmt.Fprintln(a.Err, "用法: bakctl target test <名称>")
+			return 1
+		}
+		target, ok := a.Config.GetTarget(args[1])
+		if !ok {
+			fmt.Fprintf(a.Err, "未找到存储目标: %s\n", args[1])
+			return 1
+		}
+		client, err := storage.NewClient(target)
+		if err != nil {
+			fmt.Fprintf(a.Err, "初始化存储客户端失败: %v\n", err)
+			return 1
+		}
+		started := time.Now()
+		probeKey := fmt.Sprintf(".bakctl-probe-%d", started.UnixNano())
+		payload := []byte("bakctl-probe\n")
+		if err := client.Upload(ctx, probeKey, bytes.NewReader(payload), int64(len(payload))); err != nil {
+			fmt.Fprintf(a.Err, "写入测试对象失败: %v\n", err)
+			return 1
+		}
+		files, listErr := client.List(ctx, probeKey)
+		delErr := client.Delete(ctx, probeKey)
+		if listErr != nil {
+			fmt.Fprintf(a.Err, "列举测试对象失败: %v\n", listErr)
+			return 1
+		}
+		found := false
+		for _, f := range files {
+			if f.Path == probeKey {
+				found = true
+				break
+			}
+		}
+		if !found {
+			fmt.Fprintf(a.Err, "测试对象上传成功但列举未返回 %s\n", probeKey)
+			return 1
+		}
+		if delErr != nil {
+			fmt.Fprintf(a.Err, "清理测试对象失败: %v\n", delErr)
+			return 1
+		}
+		fmt.Fprintf(a.Out, "✔ 存储目标 %s (%s) 读写与删除测试通过 (%s)\n", target.Name, target.Type, time.Since(started).Round(time.Millisecond))
+		return 0
+
 	case "rm":
 		if len(args) < 2 {
 			fmt.Fprintln(a.Err, "用法: bakctl target rm <名称>")
@@ -272,6 +323,15 @@ func (a *App) runAdd(ctx context.Context, args []string) int {
 	keep := fs.Int("keep", 7, "远端保留备份份数 (超期自动清理)")
 	encryptKey := fs.String("encrypt-key", "", "AES-256 加密密码 (留空则不加密)")
 	webhook := fs.String("webhook", "", "告警 Webhook 推送地址")
+	var excludes []string
+	fs.Func("exclude", "目录备份排除规则（可重复，如 node_modules、.git、*.log）", func(val string) error {
+		for _, part := range strings.Split(val, ",") {
+			if part = strings.TrimSpace(part); part != "" {
+				excludes = append(excludes, part)
+			}
+		}
+		return nil
+	})
 
 	if err := fs.Parse(args[1:]); err != nil {
 		return 1
@@ -323,6 +383,7 @@ func (a *App) runAdd(ctx context.Context, args []string) int {
 		Target:     normalizedTarget,
 		Schedule:   *every,
 		Keep:       *keep,
+		Excludes:   excludes,
 		EncryptKey: *encryptKey,
 		WebhookURL: *webhook,
 	}
@@ -370,9 +431,11 @@ func (a *App) backupNow(ctx context.Context, args []string, verify bool) int {
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
 	fs.SetOutput(a.Err)
 	wait := fs.Bool("wait", false, "等待当前任务锁（systemd 使用）")
+	verifyFlag := fs.Bool("verify", false, "备份完成后立即从存储拉取并试恢复校验")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 1
 	}
+	verify = verify || *verifyFlag
 	if fs.NArg() != 0 {
 		fmt.Fprintln(a.Err, "run 包含多余的位置参数")
 		return 1
@@ -447,8 +510,8 @@ func (a *App) backupNow(ctx context.Context, args []string, verify bool) int {
 
 	fmt.Fprintf(a.Out, "✔ 备份成功完成！(耗时 %s)\n", res.Duration.Round(time.Millisecond))
 	fmt.Fprintf(a.Out, "  - 产物文件: %s\n", res.FileName)
-	fmt.Fprintf(a.Out, "  - 压缩前大小: %.2f MB\n", float64(res.OriginalSize)/(1024*1024))
-	fmt.Fprintf(a.Out, "  - 最终大小: %.2f MB (%s)\n", float64(res.CompressedSize)/(1024*1024), encStr)
+	fmt.Fprintf(a.Out, "  - 压缩前大小: %s\n", formatBytes(res.OriginalSize))
+	fmt.Fprintf(a.Out, "  - 最终大小: %s (%s)\n", formatBytes(res.CompressedSize), encStr)
 
 	if verify {
 		fmt.Fprintln(a.Out, "验证通过，刚生成的备份已成功试恢复。")
@@ -456,43 +519,116 @@ func (a *App) backupNow(ctx context.Context, args []string, verify bool) int {
 	return 0
 }
 
-func (a *App) runList(ctx context.Context) int {
+func formatBytes(n int64) string {
+	switch {
+	case n < 1024:
+		return fmt.Sprintf("%d B", n)
+	case n < 1024*1024:
+		return fmt.Sprintf("%.1f KB", float64(n)/1024)
+	case n < 1024*1024*1024:
+		return fmt.Sprintf("%.2f MB", float64(n)/(1024*1024))
+	default:
+		return fmt.Sprintf("%.2f GB", float64(n)/(1024*1024*1024))
+	}
+}
+
+type listJobView struct {
+	Name       string `json:"name"`
+	Schedule   string `json:"schedule"`
+	Source     string `json:"source"`
+	Target     string `json:"target"`
+	Encrypted  bool   `json:"encrypted"`
+	Keep       int    `json:"keep"`
+	LastStatus string `json:"last_status"`
+	LastSize   int64  `json:"last_size"`
+	LastRunAt  string `json:"last_run_at,omitempty"`
+}
+
+func (a *App) runList(ctx context.Context, args []string) int {
+	fs := flag.NewFlagSet("list", flag.ContinueOnError)
+	fs.SetOutput(a.Err)
+	asJSON := fs.Bool("json", false, "以 JSON 格式输出")
+	if err := fs.Parse(args); err != nil {
+		return 1
+	}
+
 	jobs := a.Config.ListJobs()
+	if *asJSON {
+		views := make([]listJobView, 0, len(jobs))
+		for _, j := range jobs {
+			lastAt := ""
+			if !j.LastRunAt.IsZero() {
+				lastAt = j.LastRunAt.UTC().Format(time.RFC3339)
+			}
+			views = append(views, listJobView{
+				Name:       j.Name,
+				Schedule:   j.Schedule,
+				Source:     displaySource(j.Source),
+				Target:     j.Target,
+				Encrypted:  j.EncryptKey != "",
+				Keep:       j.Keep,
+				LastStatus: j.LastStatus,
+				LastSize:   j.LastSize,
+				LastRunAt:  lastAt,
+			})
+		}
+		enc := json.NewEncoder(a.Out)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(views); err != nil {
+			fmt.Fprintf(a.Err, "输出 JSON 失败: %v\n", err)
+			return 1
+		}
+		return 0
+	}
+
+	p := ui.ForWriter(a.Out)
 	if len(jobs) == 0 {
 		fmt.Fprintln(a.Out, "当前暂无配置的备份任务。使用 'bakctl add' 开始创建。")
 		return 0
 	}
 
-	fmt.Fprintf(a.Out, "%-16s %-12s %-24s %-10s %-12s %s\n", "任务名称", "周期", "备份源", "加密", "上次状态", "上次执行时间")
-	fmt.Fprintln(a.Out, "------------------------------------------------------------------------------------------------")
+	tw := tabwriter.NewWriter(a.Out, 0, 4, 2, ' ', 0)
+	fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n",
+		p.Paint("JOB", p.Dim),
+		p.Paint("SCHEDULE", p.Dim),
+		p.Paint("SOURCE", p.Dim),
+		p.Paint("CIPHER", p.Dim),
+		p.Paint("STATUS", p.Dim),
+		p.Paint("LAST RUN", p.Dim),
+	)
 
 	for _, j := range jobs {
 		sched := j.Schedule
 		if sched == "" {
-			sched = "手动"
+			sched = "manual"
 		}
-		enc := "否"
+		enc := p.Paint("-", p.Dim)
 		if j.EncryptKey != "" {
-			enc = "AES-256"
+			enc = p.Paint("AES-256", p.Seal)
 		}
 		status := j.LastStatus
 		if status == "" {
-			status = "未运行"
+			status = p.Paint("-", p.Dim)
+		} else if status == "SUCCESS" {
+			status = p.Paint(status, p.OK)
+		} else if status == "FAILED" {
+			status = p.Paint(status, p.Err)
 		}
 		lastTime := "-"
 		if !j.LastRunAt.IsZero() {
 			lastTime = j.LastRunAt.Format("01-02 15:04")
 		}
 
-		fmt.Fprintf(a.Out, "%-16s %-12s %-24s %-10s %-12s %s\n",
-			j.Name,
-			sched,
-			truncate(displaySource(j.Source), 22),
+		fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n",
+			p.Paint(j.Name, p.Bold),
+			p.Paint(sched, p.Dim),
+			truncate(displaySource(j.Source), 28),
 			enc,
 			status,
-			lastTime,
+			p.Paint(lastTime, p.Dim),
 		)
 	}
+	_ = tw.Flush()
 	return 0
 }
 

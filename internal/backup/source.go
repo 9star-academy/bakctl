@@ -100,7 +100,7 @@ func prepareSource(ctx context.Context, src, workspace string) (string, byte, os
 	return "", 0, 0, fmt.Errorf("备份源必须是普通文件或目录")
 }
 
-func writeSource(ctx context.Context, dst io.Writer, source string, kind byte, mode os.FileMode) (int64, error) {
+func writeSource(ctx context.Context, dst io.Writer, source string, kind byte, mode os.FileMode, excludes ...string) (int64, error) {
 	header := make([]byte, len(payloadMagic)+5)
 	copy(header, payloadMagic)
 	header[len(payloadMagic)] = kind
@@ -125,6 +125,12 @@ func writeSource(ctx context.Context, dst io.Writer, source string, kind byte, m
 			return err
 		}
 		name := filepath.ToSlash(relative)
+		if name != "." && matchesExclude(name, excludes) {
+			if info.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
 		if _, err := archiveName(name); err != nil {
 			return err
 		}
