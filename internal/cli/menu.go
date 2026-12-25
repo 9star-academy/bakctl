@@ -18,6 +18,7 @@ import (
 	"github.com/9star-academy/bakctl/internal/config"
 	"github.com/9star-academy/bakctl/internal/scheduler"
 	"github.com/9star-academy/bakctl/internal/storage"
+	"github.com/9star-academy/bakctl/internal/ui"
 )
 
 var back = errors.New("返回首页")
@@ -27,6 +28,7 @@ type terminalMenu struct {
 	ctx    context.Context
 	reader *bufio.Reader
 	tty    *os.File
+	p      ui.Palette
 }
 
 func terminalMode(f *os.File, args ...string) (string, error) {
@@ -107,11 +109,23 @@ func (m *terminalMenu) choose(label string, options []string) (int, error) {
 	}
 }
 func (a *App) menu(ctx context.Context, in io.Reader) int {
-	m := &terminalMenu{App: a, ctx: ctx, reader: bufio.NewReader(in)}
+	p := ui.ForWriter(a.Out)
+	m := &terminalMenu{App: a, ctx: ctx, reader: bufio.NewReader(in), p: p}
 	if isTerminal(in) {
 		m.tty = in.(*os.File)
 	}
-	fmt.Fprintln(a.Out, "bakctl · 备份与恢复\n操作中输入 /back 返回首页。")
+	host, _ := os.Hostname()
+	if host == "" {
+		host = "localhost"
+	}
+	fmt.Fprintf(a.Out, "\n%s  %s  %s  %s  %s\n",
+		p.Paint("bakctl", p.Accent),
+		p.Paint("·", p.Dim),
+		p.Paint(host, p.Dim),
+		p.Paint("·", p.Dim),
+		p.Paint("AES-256-GCM", p.Seal),
+	)
+	fmt.Fprintln(a.Out, p.Paint("操作中输入 /back 返回首页，0 退出。", p.Dim))
 	first := true
 	for ctx.Err() == nil {
 		cfg, err := config.Load(a.Config.Path())
@@ -148,12 +162,18 @@ func (a *App) menu(ctx context.Context, in io.Reader) int {
 var errQuit = errors.New("退出菜单")
 
 func (m *terminalMenu) home(jobs []*config.BackupJob) error {
-	fmt.Fprintln(m.Out, "1 新建备份任务   2 立即备份并验证   3 恢复备份")
+	p := m.p
+	fmt.Fprintln(m.Out, p.Rule(76))
+	fmt.Fprintf(m.Out, "  %s 新建备份任务\n", p.Paint("1.", p.Accent))
+	fmt.Fprintf(m.Out, "  %s 立即备份并验证\n", p.Paint("2.", p.Accent))
+	fmt.Fprintf(m.Out, "  %s 恢复备份\n", p.Paint("3.", p.Accent))
 	if schedulingAvailable() {
-		fmt.Fprintln(m.Out, "4 修改 / 重新启用定时")
+		fmt.Fprintf(m.Out, "  %s 修改 / 重新启用定时\n", p.Paint("4.", p.Accent))
 	}
-	fmt.Fprintln(m.Out, "5 刷新状态       0 退出")
-	choice, err := m.read("选择操作", "", false)
+	fmt.Fprintf(m.Out, "  %s 刷新状态\n", p.Paint("5.", p.Accent))
+	fmt.Fprintf(m.Out, "  %s\n", p.Paint("0. 退出", p.Dim))
+	fmt.Fprintln(m.Out, p.Rule(76))
+	choice, err := m.read(p.Paint("选择操作", p.Accent), "", false)
 	if err != nil {
 		return err
 	}
@@ -202,9 +222,12 @@ func (m *terminalMenu) pickJob(jobs []*config.BackupJob) (*config.BackupJob, err
 	return jobs[i], nil
 }
 func (m *terminalMenu) status(jobs []*config.BackupJob) {
-	fmt.Fprintln(m.Out, "\n任务状态")
+	p := m.p
+	fmt.Fprintln(m.Out)
+	fmt.Fprintln(m.Out, p.Rule(76))
 	if len(jobs) == 0 {
-		fmt.Fprintln(m.Out, "暂无任务")
+		fmt.Fprintln(m.Out, p.Paint("暂无任务", p.Dim))
+		return
 	}
 	for _, j := range jobs {
 		success := j.LastSuccessAt
@@ -235,9 +258,27 @@ func (m *terminalMenu) status(jobs []*config.BackupJob) {
 			}
 			state += " · " + j.Schedule
 		}
-		fmt.Fprintf(m.Out, "%s  |  最近成功 %s  |  %s  |  下次 %s\n", j.Name, last, state, next)
+		cipher := p.Paint("明文", p.Dim)
+		if j.EncryptKey != "" {
+			cipher = p.Paint("AES", p.Seal)
+		}
+		lastStyled := p.Paint("最近成功 "+last, p.OK)
+		if success.IsZero() {
+			lastStyled = p.Paint("最近成功 "+last, p.Dim)
+		}
+		fmt.Fprintf(m.Out, "  %s  %s  %s  %s  %s\n",
+			p.Paint(j.Name, p.Bold),
+			cipher,
+			lastStyled,
+			p.Paint(state, p.Dim),
+			p.Paint("下次 "+next, p.Dim),
+		)
 		if j.LastStatus == "FAILED" {
-			fmt.Fprintf(m.Out, "  上次失败 %s · %s\n", j.LastRunAt.Local().Format("01-02 15:04"), j.LastMessage)
+			fmt.Fprintf(m.Out, "    %s %s · %s\n",
+				p.Paint("× 上次失败", p.Err),
+				j.LastRunAt.Local().Format("01-02 15:04"),
+				j.LastMessage,
+			)
 		}
 	}
 }

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>bakctl — 叠层金库</title>
+  <path d="M14 23 L32 13 L50 23 L32 33 Z" stroke="#4ea8a2" stroke-width="4.6" stroke-linejoin="round"/>
+  <path d="M14 34 L32 44 L50 34" stroke="#ecece8" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 44 L32 54 L50 44" stroke="#4ea8a2" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="23" r="3.4" fill="#d4a76a"/>
+</svg>
